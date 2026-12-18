@@ -1,0 +1,100 @@
+"""Rechenkern: Kacheln aus Zuständen, ohne Home Assistant."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import re
+
+from custom_components.zuhause.geraet import kacheln as k
+
+Z = k.Z
+
+
+def test_energie_vorzeichen_export_positiv_und_probebetrieb() -> None:
+    kachel = k.energie(
+        {"netz": Z("1500"), "modus": Z("boost", {"reason": "PV-Überschuss 3 kW", "dry_run": True})},
+        {"grid_sign": "export_positive"},
+    )
+    assert ("Einspeisung", 1500.0) in [(w.name, w.wert) for w in kachel.werte]
+    assert kachel.satz == "Wärmepumpe angehoben: PV-Überschuss 3 kW (Probebetrieb)"
+
+
+def test_energie_problem_ist_warnung() -> None:
+    kachel = k.energie({"modus": Z("normal"), "problem": Z("on", {"probleme": ["netz_fehlt"]})}, {})
+    assert kachel.lage == k.WARNUNG
+    assert kachel.meldungen == ["netz_fehlt"]
+
+
+def test_solar_optimierer_aus_und_nacht() -> None:
+    kachel = k.solar(
+        {
+            "leistung": Z("1200"),
+            "optimierer": Z("15", {"gesamt": 16}),
+            "problem": Z("on", {"probleme": ["optimierer_aus:A7"]}),
+        }
+    )
+    assert kachel.lage == k.WARNUNG
+    assert kachel.satz == "Optimierer A7 meldet nichts."
+    assert kachel.werte[2].wert == "15/16"
+    assert k.solar({"leistung": Z("0")}).satz == "Das Dach ruht."
+
+
+def test_waerme_stoerung_und_keine_verbindung() -> None:
+    assert k.waerme({"status": Z("heating"), "stoerung": Z("n17_2")}).lage == k.STOERUNG
+    keine = k.waerme({"status": Z("unavailable")})
+    assert (keine.lage, keine.satz) == (k.HINWEIS, "Keine Verbindung zum WPM.")
+    assert (
+        k.waerme({"status": Z("locked"), "sperre": Z("utility_lock")}).satz
+        == "Gesperrt, EVU-Sperre."
+    )
+    # ohne Kamin-Speicher keine Speicher-Kachel
+    assert [w.name for w in k.waerme({"status": Z("off")}).werte] == [
+        "Vorlauf",
+        "Warmwasser",
+        "Außen",
+    ]
+
+
+def test_raumklima_ernsteste_zuerst() -> None:
+    raeume = [
+        Z("gut", name="Küche"),
+        Z("schimmelgefahr", name="Keller"),
+        Z("feucht", name="Bad"),
+        Z("lueften", name="Flur"),
+    ]
+    kachel = k.raumklima(raeume)
+    assert kachel.lage == k.STOERUNG
+    assert [w.name for w in kachel.werte] == ["Keller", "Bad", "Flur", "Küche"]
+    assert kachel.satz == "Keller: Schimmelgefahr, Bad: feucht und 1 weitere."
+    assert k.raumklima([]).lage == k.AUS
+
+
+def test_haustuer_fehlversuche() -> None:
+    kachel = k.haustuer({"von": Z("unknown"), "um": Z("unknown"), "fehlversuche": Z("3")})
+    assert (kachel.lage, kachel.satz) == (k.HINWEIS, "3 Fehlversuche am Leser.")
+
+
+def test_sauger_zwei_roboter_und_fehler() -> None:
+    kachel = k.sauger([k.Roboter("Oben", Z("cleaning"), 64), k.Roboter("Unten", Z("error"), 12)])
+    assert kachel.lage == k.STOERUNG
+    assert kachel.satz == "Oben reinigt, Unten Fehler."
+
+
+def test_gesamt_ignoriert_aus_und_ordnet_nach_ernst() -> None:
+    a = k.Kachel("a", "Solar", k.HINWEIS, "Optimierer A7 meldet nichts.", [], "/solar")
+    b = k.Kachel("b", "Wärme", k.STOERUNG, "Störung N17.1.", [], "/dimplex-wpm")
+    c = k.Kachel("c", "Sauger", k.AUS, "Kein Roboter gefunden.", [], "/mova-cockpit")
+    assert k.gesamt([a, b, c]) == (
+        k.STOERUNG,
+        "Wärme: Störung N17.1. Solar: Optimierer A7 meldet nichts.",
+    )
+    assert k.gesamt([c]) == (k.AUS, "Noch keine Werte von den Integrationen.")
+    assert k.gesamt([a.__class__("d", "X", k.OK, "", [], "/x"), c]) == (k.OK, "Alles in Ordnung.")
+
+
+def test_lagen_im_panel_gleich() -> None:
+    js = (
+        Path(__file__).parents[1] / "custom_components/zuhause/frontend/zuhause-panel.js"
+    ).read_text()
+    block = js[js.index("export const LAGEN") : js.index("};", js.index("export const LAGEN"))]
+    assert tuple(re.findall(r"^\s+(\w+): \{", block, re.MULTILINE)) == k.LAGEN

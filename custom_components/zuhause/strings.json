@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Zuhause",
+        "description": "The overview shows one tile per own integration (Energy Hub, Solar, Dimplex, Raumklima, Portier, MOVA Cockpit). Found: {gefunden}. Missing ones appear later on their own."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Zuhause is already set up."
+    }
+  },
+  "device": {
+    "zuhause": {
+      "name": "Zuhause"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "lage": {
+        "name": "Status",
+        "state": {
+          "ok": "OK",
+          "hinweis": "Notice",
+          "warnung": "Warning",
+          "stoerung": "Fault",
+          "aus": "No data"
+        },
+        "state_attributes": {
+          "satz": {
+            "name": "Sentence"
+          },
+          "auffaellig": {
+            "name": "Attention"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Zuhause einrichten",
+        "description": "Die Übersicht zeigt eine Kachel je eigener Integration (Energy Hub, Solar, Dimplex, Raumklima, Portier, MOVA Cockpit). Gefunden: {gefunden}. Fehlende kommen später von selbst dazu."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Zuhause ist schon eingerichtet."
+    }
+  },
+  "device": {
+    "zuhause": {
+      "name": "Zuhause"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "lage": {
+        "name": "Lage",
+        "state": {
+          "ok": "In Ordnung",
+          "hinweis": "Hinweis",
+          "warnung": "Warnung",
+          "stoerung": "Störung",
+          "aus": "Keine Daten"
+        },
+        "state_attributes": {
+          "satz": {
+            "name": "Satz"
+          },
+          "auffaellig": {
+            "name": "Auffällig"
+          }
+        }
+      }
+    }
+  }
+}

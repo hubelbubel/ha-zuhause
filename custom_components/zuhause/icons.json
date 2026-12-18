@@ -1,0 +1,15 @@
+{
+  "entity": {
+    "sensor": {
+      "lage": {
+        "default": "mdi:home-heart",
+        "state": {
+          "hinweis": "mdi:home-alert-outline",
+          "warnung": "mdi:home-alert",
+          "stoerung": "mdi:home-remove",
+          "aus": "mdi:home-off-outline"
+        }
+      }
+    }
+  }
+}

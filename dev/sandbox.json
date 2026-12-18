@@ -1,0 +1,10 @@
+{
+  "domain": "zuhause",
+  "flow": [{}],
+  "settle_s": 3,
+  "shots": [
+    {"name": "ha-handy-zuhause", "path": "/zuhause", "size": [390, 844]},
+    {"name": "ha-tablet-zuhause", "path": "/zuhause", "size": [820, 1180]},
+    {"name": "ha-tablet-integration", "path": "/config/integrations/integration/zuhause", "size": [820, 1180]}
+  ]
+}

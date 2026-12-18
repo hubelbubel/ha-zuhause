@@ -1,0 +1,21 @@
+{
+  "domain": "zuhause",
+  "name": "Zuhause",
+  "codeowners": [
+    "@hubelbubel"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/hubelbubel/ha-zuhause",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/hubelbubel/ha-zuhause/issues",
+  "requirements": [],
+  "version": "0.1.0",
+  "single_config_entry": true
+}

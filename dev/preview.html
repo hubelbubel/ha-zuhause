@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Zuhause – Vorschau</title>
+  <style>html, body { margin: 0; background: #151412; }</style>
+</head>
+<body>
+<!--
+  Vorschau mit Beispieldaten, ohne Home Assistant (Version 0.1.0).
+  Öffnen über einen lokalen Server im Hauptordner, etwa  python -m http.server  und dann
+  /dev/preview.html. ?lage=stoerung zeigt eine Störung, ?theme=light das helle Design.
+-->
+<script type="module">
+  import "../custom_components/zuhause/frontend/zuhause-panel.js";
+  const q = new URLSearchParams(location.search);
+  const daten = await (await fetch("./preview-data.json")).json();
+  const lage = q.get("lage") || "hinweis";
+  const fall = daten[lage] ?? daten.hinweis;
+  const hass = {
+    themes: { darkMode: q.get("theme") !== "light" },
+    callWS: async (msg) => {
+      if (msg.type === "zuhause/uebersicht") return fall;
+      throw new Error(`unbekannt: ${msg.type}`);
+    },
+  };
+  const panel = document.createElement("zuhause-panel");
+  document.body.append(panel);
+  panel.narrow = innerWidth < 870;
+  panel.hass = hass;
+</script>
+</body>
+</html>

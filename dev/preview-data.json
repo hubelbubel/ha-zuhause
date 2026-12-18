@@ -1,0 +1,583 @@
+{
+ "hinweis": {
+  "version": "0.1.0",
+  "lage": "hinweis",
+  "satz": "Raumklima: Bad: lüften.",
+  "kacheln": [
+   {
+    "key": "energie",
+    "titel": "Energie",
+    "lage": "ok",
+    "satz": "Wärmepumpe angehoben: PV-Überschuss 2,9 kW seit 12 min",
+    "werte": [
+     {
+      "name": "Dach",
+      "wert": 4250.0,
+      "einheit": "W",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Haus",
+      "wert": 820.0,
+      "einheit": "W",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Einspeisung",
+      "wert": 2900.0,
+      "einheit": "W",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Akku",
+      "wert": 76.0,
+      "einheit": "%",
+      "art": "zahl",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/energy-hub?tab=overview",
+    "meldungen": []
+   },
+   {
+    "key": "solar",
+    "titel": "Solar",
+    "lage": "ok",
+    "satz": "Wechselrichter speist ein.",
+    "werte": [
+     {
+      "name": "Jetzt",
+      "wert": 4250.0,
+      "einheit": "W",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Heute",
+      "wert": 12.4,
+      "einheit": "kWh",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Optimierer",
+      "wert": "16/16",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/solar?tab=now",
+    "meldungen": []
+   },
+   {
+    "key": "waerme",
+    "titel": "Wärme",
+    "lage": "ok",
+    "satz": "Heizt.",
+    "werte": [
+     {
+      "name": "Vorlauf",
+      "wert": 34.5,
+      "einheit": "°C",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Warmwasser",
+      "wert": 48.0,
+      "einheit": "°C",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Speicher",
+      "wert": 61.0,
+      "einheit": "°C",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Außen",
+      "wert": 3.2,
+      "einheit": "°C",
+      "art": "zahl",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/dimplex-wpm",
+    "meldungen": []
+   },
+   {
+    "key": "raumklima",
+    "titel": "Raumklima",
+    "lage": "hinweis",
+    "satz": "Bad: lüften.",
+    "werte": [
+     {
+      "name": "Bad",
+      "wert": "lüften",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     },
+     {
+      "name": "Büro",
+      "wert": "trocken",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     },
+     {
+      "name": "Wohnzimmer",
+      "wert": "gut",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     },
+     {
+      "name": "Schlafzimmer",
+      "wert": "gut",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/raumklima",
+    "meldungen": []
+   },
+   {
+    "key": "haustuer",
+    "titel": "Haustür",
+    "lage": "ok",
+    "satz": "Zuletzt geöffnet von Anna.",
+    "werte": [
+     {
+      "name": "Zuletzt",
+      "wert": "Anna",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     },
+     {
+      "name": "Um",
+      "wert": "2026-12-18T12:05:00+00:00",
+      "einheit": "",
+      "art": "zeit",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/portier",
+    "meldungen": []
+   },
+   {
+    "key": "sauger",
+    "titel": "Sauger",
+    "lage": "ok",
+    "satz": "In der Station.",
+    "werte": [
+     {
+      "name": "MOVA E40",
+      "wert": 100,
+      "einheit": "%",
+      "art": "zahl",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/mova-cockpit",
+    "meldungen": []
+   }
+  ]
+ },
+ "ok": {
+  "version": "0.1.0",
+  "lage": "ok",
+  "satz": "Alles in Ordnung.",
+  "kacheln": [
+   {
+    "key": "energie",
+    "titel": "Energie",
+    "lage": "ok",
+    "satz": "Wärmepumpe angehoben: PV-Überschuss 2,9 kW seit 12 min",
+    "werte": [
+     {
+      "name": "Dach",
+      "wert": 4250.0,
+      "einheit": "W",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Haus",
+      "wert": 820.0,
+      "einheit": "W",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Einspeisung",
+      "wert": 2900.0,
+      "einheit": "W",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Akku",
+      "wert": 76.0,
+      "einheit": "%",
+      "art": "zahl",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/energy-hub?tab=overview",
+    "meldungen": []
+   },
+   {
+    "key": "solar",
+    "titel": "Solar",
+    "lage": "ok",
+    "satz": "Wechselrichter speist ein.",
+    "werte": [
+     {
+      "name": "Jetzt",
+      "wert": 4250.0,
+      "einheit": "W",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Heute",
+      "wert": 12.4,
+      "einheit": "kWh",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Optimierer",
+      "wert": "16/16",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/solar?tab=now",
+    "meldungen": []
+   },
+   {
+    "key": "waerme",
+    "titel": "Wärme",
+    "lage": "ok",
+    "satz": "Heizt.",
+    "werte": [
+     {
+      "name": "Vorlauf",
+      "wert": 34.5,
+      "einheit": "°C",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Warmwasser",
+      "wert": 48.0,
+      "einheit": "°C",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Speicher",
+      "wert": 61.0,
+      "einheit": "°C",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Außen",
+      "wert": 3.2,
+      "einheit": "°C",
+      "art": "zahl",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/dimplex-wpm",
+    "meldungen": []
+   },
+   {
+    "key": "raumklima",
+    "titel": "Raumklima",
+    "lage": "ok",
+    "satz": "Alle Räume im grünen Bereich.",
+    "werte": [
+     {
+      "name": "Büro",
+      "wert": "trocken",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     },
+     {
+      "name": "Bad",
+      "wert": "gut",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     },
+     {
+      "name": "Wohnzimmer",
+      "wert": "gut",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     },
+     {
+      "name": "Schlafzimmer",
+      "wert": "gut",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/raumklima",
+    "meldungen": []
+   },
+   {
+    "key": "haustuer",
+    "titel": "Haustür",
+    "lage": "ok",
+    "satz": "Zuletzt geöffnet von Anna.",
+    "werte": [
+     {
+      "name": "Zuletzt",
+      "wert": "Anna",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     },
+     {
+      "name": "Um",
+      "wert": "2026-12-18T12:05:00+00:00",
+      "einheit": "",
+      "art": "zeit",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/portier",
+    "meldungen": []
+   },
+   {
+    "key": "sauger",
+    "titel": "Sauger",
+    "lage": "ok",
+    "satz": "In der Station.",
+    "werte": [
+     {
+      "name": "MOVA E40",
+      "wert": 100,
+      "einheit": "%",
+      "art": "zahl",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/mova-cockpit",
+    "meldungen": []
+   }
+  ]
+ },
+ "stoerung": {
+  "version": "0.1.0",
+  "lage": "stoerung",
+  "satz": "Wärme: Störung N17.1. Raumklima: Bad: Schimmelgefahr.",
+  "kacheln": [
+   {
+    "key": "energie",
+    "titel": "Energie",
+    "lage": "ok",
+    "satz": "Wärmepumpe angehoben: PV-Überschuss 2,9 kW seit 12 min",
+    "werte": [
+     {
+      "name": "Dach",
+      "wert": 4250.0,
+      "einheit": "W",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Haus",
+      "wert": 820.0,
+      "einheit": "W",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Einspeisung",
+      "wert": 2900.0,
+      "einheit": "W",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Akku",
+      "wert": 76.0,
+      "einheit": "%",
+      "art": "zahl",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/energy-hub?tab=overview",
+    "meldungen": []
+   },
+   {
+    "key": "solar",
+    "titel": "Solar",
+    "lage": "ok",
+    "satz": "Wechselrichter speist ein.",
+    "werte": [
+     {
+      "name": "Jetzt",
+      "wert": 4250.0,
+      "einheit": "W",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Heute",
+      "wert": 12.4,
+      "einheit": "kWh",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Optimierer",
+      "wert": "16/16",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/solar?tab=now",
+    "meldungen": []
+   },
+   {
+    "key": "waerme",
+    "titel": "Wärme",
+    "lage": "stoerung",
+    "satz": "Störung N17.1.",
+    "werte": [
+     {
+      "name": "Vorlauf",
+      "wert": 34.5,
+      "einheit": "°C",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Warmwasser",
+      "wert": 48.0,
+      "einheit": "°C",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Speicher",
+      "wert": 61.0,
+      "einheit": "°C",
+      "art": "zahl",
+      "entity_id": null
+     },
+     {
+      "name": "Außen",
+      "wert": 3.2,
+      "einheit": "°C",
+      "art": "zahl",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/dimplex-wpm",
+    "meldungen": [
+     "Störung n17_1"
+    ]
+   },
+   {
+    "key": "raumklima",
+    "titel": "Raumklima",
+    "lage": "stoerung",
+    "satz": "Bad: Schimmelgefahr.",
+    "werte": [
+     {
+      "name": "Bad",
+      "wert": "Schimmelgefahr",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     },
+     {
+      "name": "Büro",
+      "wert": "trocken",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     },
+     {
+      "name": "Wohnzimmer",
+      "wert": "gut",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     },
+     {
+      "name": "Schlafzimmer",
+      "wert": "gut",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/raumklima",
+    "meldungen": []
+   },
+   {
+    "key": "haustuer",
+    "titel": "Haustür",
+    "lage": "ok",
+    "satz": "Zuletzt geöffnet von Anna.",
+    "werte": [
+     {
+      "name": "Zuletzt",
+      "wert": "Anna",
+      "einheit": "",
+      "art": "text",
+      "entity_id": null
+     },
+     {
+      "name": "Um",
+      "wert": "2026-12-18T12:05:00+00:00",
+      "einheit": "",
+      "art": "zeit",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/portier",
+    "meldungen": []
+   },
+   {
+    "key": "sauger",
+    "titel": "Sauger",
+    "lage": "ok",
+    "satz": "In der Station.",
+    "werte": [
+     {
+      "name": "MOVA E40",
+      "wert": 100,
+      "einheit": "%",
+      "art": "zahl",
+      "entity_id": null
+     }
+    ],
+    "pfad": "/mova-cockpit",
+    "meldungen": []
+   }
+  ]
+ }
+}
