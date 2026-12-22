@@ -57,10 +57,24 @@ Sie wird alle 30 s neu berechnet und eignet sich für Benachrichtigungen. Das Pa
 ```bash
 bash dev/setup.sh && source .venv/bin/activate   # macht der Sitzungsstart von selbst
 pytest tests -q && node --test tests/*.mjs
-ruff check custom_components tests dev && ruff format --check custom_components && mypy
+pytest tests_gemeinsam -q -n auto               # alle Integrationen zusammen, siehe unten
+ruff check custom_components tests tests_gemeinsam dev && ruff format --check custom_components && mypy
 python dev/preview_data.py && python dev/screenshot.py /tmp/shots   # Vorschau mit Beispieldaten
 python dev/ha_sandbox.py /tmp/ha-shots                               # echtes HA
 ```
+
+### Gemeinsamer Test
+
+`tests_gemeinsam/` startet Energy Hub, Solar, Dimplex, Raumklima, Portier, MOVA Cockpit und Zuhause zusammen in einem Home Assistant. Wärmepumpe und Wechselrichter sind Modbus-Simulatoren. Die anderen Repos müssen neben diesem liegen oder in dem Ordner aus der Umgebungsvariable `INTEGRATIONEN`.
+
+| Geprüft wird | Beispiel |
+|---|---|
+| Start ohne Warnung, neu laden, entladen | jede Integration im Betrieb der anderen |
+| Werte und Meldungen auf den Kacheln | Problem des Energy Hub steht im Klartext in Zuhause |
+| Zustände mit Text | jeder Sperrgrund der Wärmepumpe |
+| Vorgaben an die Wärmepumpe | „Anheben“ im Energy Hub schreibt 11 in Register 374 |
+
+Jedes der sieben Repos ruft den Test in seiner CI auf (`.github/workflows/gemeinsam.yml`): der gepushte Stand mit `main` der anderen. Schlägt er fehl, entsteht kein Release. Beim Umbenennen eines Schlüssels muss Zuhause deshalb zuerst den alten und den neuen Namen verstehen.
 
 ## Diagnose
 
@@ -79,4 +93,4 @@ Geschwärzt sind IP- und MAC-Adressen, Zugangsdaten, E-Mail-Adressen und Standor
 
 ## Stand
 
-Version 0.1.3. 24 Python-Tests und 7 Node-Tests. An der Anlage noch nicht geprüft.
+Version 0.1.4. 24 Python-Tests, 7 Node-Tests und 15 gemeinsame Tests. An der Anlage noch nicht geprüft.

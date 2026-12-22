@@ -61,6 +61,10 @@ def test_waerme_stoerung_und_keine_verbindung() -> None:
         k.waerme({"status": Z("locked"), "sperre": Z("utility_lock")}).satz
         == "Gesperrt, EVU-Sperre."
     )
+    assert (
+        k.waerme({"status": Z("locked"), "sperre": Z("pump_prerun")}).satz
+        == "Gesperrt, Pumpenvorlauf."
+    )
     # ohne Kamin-Speicher keine Speicher-Kachel
     assert [w.name for w in k.waerme({"status": Z("off")}).werte] == [
         "Vorlauf",

@@ -8,6 +8,7 @@ Home-Assistant-Integration „Zuhause“ (Domain `zuhause`, per HACS installierb
 - `sammler.py`: findet die Entitäten der anderen Integrationen über das Entitätsregister (Plattform + unique_id `{entry_id}_{key}`) und deren Einstellungen. Ändert eine Integration Schlüssel oder unique_id, hier nachziehen.
 - `coordinator.py`: rechnet alle 30 s für `sensor.zuhause_lage`; `websocket_api.py` (`zuhause/uebersicht`) rechnet frisch.
 - `frontend/zuhause-panel.js`: Panel ohne Build, Design „Anthrazit & Gold“ (Tokens wie `ha-mova-vacuum-card/frontend/src/design.ts`, gemeinsam ändern). Reine Funktionen als `export function`, getestet in `tests/panel.test.mjs`. `LAGEN` im Panel und in `kacheln.py` gleich (Test).
+- `tests_gemeinsam/`: alle eigenen Integrationen zusammen in einem HA (README „Gemeinsamer Test“), auch von der CI der anderen Repos aufgerufen (`.github/workflows/gemeinsam.yml`). Umbenennen über Repos hinweg: erst Zuhause beide Namen verstehen lassen, dann die Quelle ändern.
 - `dev/preview.html` + `dev/preview-data.json` (aus `dev/preview_data.py`), `dev/screenshot.py`: Vorschau mit Beispieldaten. Der Sandkasten zeigt nur den leeren Zustand, weil die anderen Integrationen dort fehlen.
 
 ## Wer und wie
@@ -36,6 +37,7 @@ Home-Assistant-Integration „Zuhause“ (Domain `zuhause`, per HACS installierb
 ## Feste Abläufe
 
 - **Texte** nur in `dev/build_translations.py`, dann `python dev/build_translations.py` und alle JSON committen. Ein Test prüft das.
+- **Testbibliotheken:** CI und `dev/setup.sh` installieren die `.lock`-Datei. Änderungen nur in der `.txt`, dann `bash dev/sperren.sh` und beide committen; das setzt auch die Version von hassfest in der CI.
 - **Diagnose:** `diagnose.py` ist der gemeinsame Teil aller Integrationen (Abschrift aus `ha-integration-vorlage`, dort getestet, gemeinsam ändern), `diagnostics.py` ergänzt die eigenen Teile. Der Nutzer schickt nur diese Datei: Neue Zustände und Quellen dort aufnehmen. Teile als `lambda`, weil sie erst bei geladenem Eintrag gerechnet werden.
 - **Icon:** Motiv in `dev/brand.py`, dann `python dev/brand.py` und `brand/` committen.
 - **Version** in `const.py`, `manifest.json` und README „Stand“, dazu „## x.y.z – TT.MM.JJJJ“ in `CHANGELOG.md` mit Punkten für Nutzer (deutsch, ohne Interna). Die CI legt daraus das Release an.
@@ -45,7 +47,8 @@ Home-Assistant-Integration „Zuhause“ (Domain `zuhause`, per HACS installierb
 
 ```bash
 pytest tests -q && node --test tests/*.mjs
-ruff check custom_components tests dev && ruff format --check custom_components && mypy
+pytest tests_gemeinsam -q -n auto
+ruff check custom_components tests tests_gemeinsam dev && ruff format --check custom_components && mypy
 python dev/screenshot.py /tmp/shots
 python dev/ha_sandbox.py /tmp/ha-shots
 ```

@@ -1,0 +1,32 @@
+name: Gemeinsamer Test
+
+# Startet alle eigenen Integrationen zusammen in einem Home Assistant (tests_gemeinsam/).
+# Jedes Repo ruft diese Datei aus seiner pruefen.yml auf: Geprüft wird der gepushte Stand des
+# Repos zusammen mit main der anderen.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  gemeinsam:
+    name: Alle Integrationen zusammen
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repos holen
+        run: |
+          for repo in ha-zuhause ha-energy-hub ha-solar ha-dimplex-wpm ha-raumklima ha-portier ha-mova-vacuum-card; do
+            git clone -q --depth 1 "https://github.com/hubelbubel/$repo" "$repo"
+            if [ "$GITHUB_REPOSITORY" = "hubelbubel/$repo" ]; then
+              git -C "$repo" fetch -q --depth 1 origin "$GITHUB_SHA"
+              git -C "$repo" checkout -q FETCH_HEAD
+            fi
+            echo "$repo $(git -C "$repo" log -1 --format='%h %s')"
+          done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -r ha-zuhause/requirements_test.lock
+      - run: pytest tests_gemeinsam -q -n auto
+        working-directory: ha-zuhause

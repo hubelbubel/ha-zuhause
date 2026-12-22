@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.1.4 – 22.12.2026
+
+- Behoben: Die Kachel „Wärme“ nennt jetzt jeden Grund, wenn die Wärmepumpe gesperrt ist, etwa Pumpenvorlauf, Einsatzgrenze oder Hochdruck. Bisher stand bei 18 der 25 Gründe nur „Gesperrt“.
+
 ## 0.1.3 – 22.12.2026
 
 - Behoben: Auf der Kachel „Energie“ blieb „Haus“ leer, wenn im Energy Hub kein Sensor für den Hausverbrauch eingestellt ist. Jetzt ergibt er sich aus Dach, Netz und Akku.
