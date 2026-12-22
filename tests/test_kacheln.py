@@ -20,9 +20,9 @@ def test_energie_vorzeichen_export_positiv_und_probebetrieb() -> None:
 
 
 def test_energie_problem_ist_warnung() -> None:
-    kachel = k.energie({"modus": Z("normal"), "problem": Z("on", {"probleme": ["netz_fehlt"]})}, {})
+    kachel = k.energie({"modus": Z("normal"), "problem": Z("on", {"problems": ["Netz fehlt."]})}, {})
     assert kachel.lage == k.WARNUNG
-    assert kachel.meldungen == ["netz_fehlt"]
+    assert (kachel.satz, kachel.meldungen) == ("Netz fehlt.", ["Netz fehlt."])
 
 
 def test_solar_optimierer_aus_und_nacht() -> None:
@@ -67,6 +67,20 @@ def test_raumklima_ernsteste_zuerst() -> None:
     assert [w.name for w in kachel.werte] == ["Keller", "Bad", "Flur", "Küche"]
     assert kachel.satz == "Keller: Schimmelgefahr, Bad: feucht und 1 weitere."
     assert k.raumklima([]).lage == k.AUS
+
+
+def test_raumklima_ohne_daten_verdeckt_nichts() -> None:
+    raeume = [Z("keine_daten", name=f"Raum {i}") for i in range(4)]
+    kachel = k.raumklima([*raeume, Z("schimmelgefahr", name="Keller")])
+    assert kachel.werte[0].name == "Keller"
+    assert kachel.satz == "Keller: Schimmelgefahr."
+
+
+def test_einheiten_kw_und_wh() -> None:
+    kw = {"unit_of_measurement": "kW"}
+    kachel = k.solar({"leistung": Z("3.2", kw), "heute": Z("8400", {"unit_of_measurement": "Wh"})})
+    assert [round(w.wert, 3) for w in kachel.werte] == [3200, 8.4]
+    assert k.energie({"netz": Z("-1.5", kw)}, {}).werte[2].wert == 1500
 
 
 def test_haustuer_fehlversuche() -> None:

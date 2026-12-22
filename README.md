@@ -22,7 +22,7 @@ Eine Kachel erscheint nur, wenn die Integration eingerichtet ist. Die Entitäten
 | Energie | Energy Hub | Dach, Haus, Bezug oder Einspeisung, Akku %; was der Regler tut und warum | `/energy-hub?tab=overview` |
 | Solar | Solar | Leistung jetzt, Ertrag heute, Optimierer gemeldet (z. B. 16/16) | `/solar?tab=now` |
 | Wärme | Dimplex Wärmepumpe | Zustand, Vorlauf, Warmwasser, Kamin-Speicher, Außen | `/dimplex-wpm` |
-| Raumklima | Raumklima | ernsteste Räume zuerst, bis zu vier | `/raumklima` |
+| Raumklima | Raumklima | ernsteste Räume zuerst, bis zu vier; Räume ohne Daten zuletzt | `/raumklima` |
 | Haustür | Portier | wer zuletzt kam und wann, Fehlversuche | `/portier` |
 | Sauger | MOVA Cockpit | Zustand und Akku je Roboter (vom Add-on MOVA Local) | `/mova-cockpit` |
 
@@ -64,4 +64,4 @@ python dev/ha_sandbox.py /tmp/ha-shots                               # echtes HA
 
 ## Stand
 
-Version 0.1.0. 19 Python-Tests und 7 Node-Tests. An der Anlage noch nicht geprüft.
+Version 0.1.1. 21 Python-Tests und 7 Node-Tests. An der Anlage noch nicht geprüft.

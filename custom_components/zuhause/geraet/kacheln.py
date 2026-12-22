@@ -18,6 +18,7 @@ AUS = "aus"
 LAGEN = (OK, HINWEIS, WARNUNG, STOERUNG, AUS)
 _RANG = {AUS: 0, OK: 1, HINWEIS: 2, WARNUNG: 3, STOERUNG: 4}
 
+EINHEIT = "unit_of_measurement"
 NICHT_DA = frozenset({"unavailable", "unknown", "none", ""})
 
 
@@ -72,6 +73,22 @@ def zahl(z: Z | None) -> float | None:
         return None
 
 
+def watt(z: Z | None) -> float | None:
+    """Leistung in W; Sensoren in kW oder MW werden umgerechnet."""
+    wert = zahl(z)
+    if wert is None or z is None:
+        return None
+    return wert * {"kW": 1000.0, "MW": 1_000_000.0}.get(str(z.attributes.get(EINHEIT)), 1.0)
+
+
+def kwh(z: Z | None) -> float | None:
+    """Energie in kWh; Sensoren in Wh oder MWh werden umgerechnet."""
+    wert = zahl(z)
+    if wert is None or z is None:
+        return None
+    return wert * {"Wh": 0.001, "MWh": 1000.0}.get(str(z.attributes.get(EINHEIT)), 1.0)
+
+
 def text(z: Z | None) -> str | None:
     if z is None or z.state in NICHT_DA:
         return None
@@ -102,10 +119,10 @@ def energie(e: Mapping[str, Z | None], vorzeichen: Mapping[str, str]) -> Kachel:
     `e` hat die Schlüssel pv, haus, netz, akku_soc, modus, problem. `vorzeichen` sind die
     Einstellungen grid_sign (import_positive/export_positive) aus dem Energy Hub.
     """
-    netz = zahl(e.get("netz"))
+    netz = watt(e.get("netz"))
     if netz is not None and vorzeichen.get("grid_sign") == "export_positive":
         netz = -netz
-    werte = [_w("Dach", zahl(e.get("pv")), "W"), _w("Haus", zahl(e.get("haus")), "W")]
+    werte = [_w("Dach", watt(e.get("pv")), "W"), _w("Haus", watt(e.get("haus")), "W")]
     if netz is not None:
         werte.append(_w("Bezug" if netz >= 0 else "Einspeisung", abs(netz), "W"))
     if (soc := zahl(e.get("akku_soc"))) is not None:
@@ -120,7 +137,9 @@ def energie(e: Mapping[str, Z | None], vorzeichen: Mapping[str, str]) -> Kachel:
     meldungen: list[str] = []
     if an(e.get("problem")):
         lage = WARNUNG
-        meldungen = [str(p) for p in (e["problem"].attributes.get("probleme") or [])]  # type: ignore[union-attr]
+        meldungen = [str(p) for p in (e["problem"].attributes.get("problems") or [])]  # type: ignore[union-attr]
+        if meldungen:
+            satz = meldungen[0]
     if text(modus) is None and all(w.wert is None for w in werte):
         lage, satz = AUS, "Keine Werte vom Energy Hub."
     return Kachel("energie", "Energie", lage, satz, werte, "/energy-hub?tab=overview", meldungen)
@@ -143,8 +162,8 @@ SOLAR_STATUS = {
 def solar(s: Mapping[str, Z | None]) -> Kachel:
     """Solar: Leistung jetzt, Ertrag heute, Optimierer gemeldet. Schlüssel: leistung, heute,
     optimierer, status, problem."""
-    leistung = zahl(s.get("leistung"))
-    werte = [_w("Jetzt", leistung, "W"), _w("Heute", zahl(s.get("heute")), "kWh")]
+    leistung = watt(s.get("leistung"))
+    werte = [_w("Jetzt", leistung, "W"), _w("Heute", kwh(s.get("heute")), "kWh")]
     opt = s.get("optimierer")
     if (n := zahl(opt)) is not None and opt is not None:
         gesamt = opt.attributes.get("gesamt")
@@ -243,7 +262,8 @@ STUFEN = {
     "schimmelgefahr": ("Schimmelgefahr", STOERUNG),
     "keine_daten": ("keine Daten", AUS),
 }
-_STUFE_RANG = list(STUFEN)
+# Räume ohne Daten stehen hinten, sonst verdecken sie die ernsten
+_STUFE_RANG = ["keine_daten", *(s for s in STUFEN if s != "keine_daten")]
 
 
 def raumklima(raeume: Sequence[Z]) -> Kachel:
