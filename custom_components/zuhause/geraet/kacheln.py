@@ -116,13 +116,24 @@ MODUS = {
 def energie(e: Mapping[str, Z | None], vorzeichen: Mapping[str, str]) -> Kachel:
     """Energy Hub: Dach, Haus, Netz, Akku und was der Regler gerade tut.
 
-    `e` hat die Schlüssel pv, haus, netz, akku_soc, modus, problem. `vorzeichen` sind die
-    Einstellungen grid_sign (import_positive/export_positive) aus dem Energy Hub.
+    `e` hat die Schlüssel pv, haus, netz, akku, akku_soc, modus, problem. `vorzeichen` sind die
+    Einstellungen grid_sign (import_positive/export_positive) und battery_sign
+    (discharge_positive/charge_positive) aus dem Energy Hub. Ohne eigenen Sensor für das Haus
+    ergibt es sich aus Dach, Bezug und Akku; fehlt davon ein Wert, bleibt es weg. Was im Energy
+    Hub nicht eingestellt ist, steht nicht in `e`.
     """
     netz = watt(e.get("netz"))
     if netz is not None and vorzeichen.get("grid_sign") == "export_positive":
         netz = -netz
-    werte = [_w("Dach", watt(e.get("pv")), "W"), _w("Haus", watt(e.get("haus")), "W")]
+    pv, haus = watt(e.get("pv")), watt(e.get("haus"))
+    akku = watt(e["akku"]) if "akku" in e else 0.0
+    if akku is not None and vorzeichen.get("battery_sign") == "charge_positive":
+        akku = -akku
+    if "haus" not in e and pv is not None and netz is not None and akku is not None:
+        haus = max(0.0, pv + netz + akku)
+    werte = [_w("Dach", pv, "W")]
+    if haus is not None or "haus" in e:
+        werte.append(_w("Haus", haus, "W"))
     if netz is not None:
         werte.append(_w("Bezug" if netz >= 0 else "Einspeisung", abs(netz), "W"))
     if (soc := zahl(e.get("akku_soc"))) is not None:
@@ -273,12 +284,14 @@ def raumklima(raeume: Sequence[Z]) -> Kachel:
     lage = AUS
     for r in bekannt:
         lage = schlimmer(lage, STUFEN[r.state][1])
-    werte = [_w(r.name, STUFEN[r.state][0], "", "text") for r in bekannt[:4]]
+    # Das Gerät heißt „Raumklima Bad“, auf der Kachel reicht „Bad“
+    namen = {id(r): r.name.removeprefix("Raumklima ") for r in bekannt}
+    werte = [_w(namen[id(r)], STUFEN[r.state][0], "", "text") for r in bekannt[:4]]
     auffaellig = [r for r in bekannt if STUFEN[r.state][1] in (HINWEIS, WARNUNG, STOERUNG)]
     if not bekannt:
         satz = "Keine Räume eingerichtet."
     elif auffaellig:
-        teile = [f"{r.name}: {STUFEN[r.state][0]}" for r in auffaellig[:2]]
+        teile = [f"{namen[id(r)]}: {STUFEN[r.state][0]}" for r in auffaellig[:2]]
         mehr = len(auffaellig) - 2
         satz = ", ".join(teile) + (f" und {mehr} weitere" if mehr > 0 else "") + "."
     else:

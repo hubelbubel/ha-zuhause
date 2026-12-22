@@ -19,6 +19,20 @@ def test_energie_vorzeichen_export_positiv_und_probebetrieb() -> None:
     assert kachel.satz == "Wärmepumpe angehoben: PV-Überschuss 3 kW (Probebetrieb)"
 
 
+def test_energie_haus_ohne_eigenen_sensor() -> None:
+    e = {"pv": Z("900"), "netz": Z("300"), "akku": Z("200")}
+    haus = lambda e, v: {w.name: w.wert for w in k.energie(e, v).werte}.get("Haus")  # noqa: E731
+    assert haus(e, {}) == 1400
+    assert haus(e, {"battery_sign": "charge_positive"}) == 1000
+    assert haus({**e, "akku": Z("unavailable")}, {}) is None
+    assert haus({**e, "haus": Z("1234")}, {}) == 1234
+
+
+def test_raumklima_ohne_vorsatz() -> None:
+    kachel = k.raumklima([Z("lueften", name="Raumklima Badezimmer")])
+    assert (kachel.werte[0].name, kachel.satz) == ("Badezimmer", "Badezimmer: lüften.")
+
+
 def test_energie_problem_ist_warnung() -> None:
     kachel = k.energie({"modus": Z("normal"), "problem": Z("on", {"problems": ["Netz fehlt."]})}, {})
     assert kachel.lage == k.WARNUNG
@@ -80,7 +94,7 @@ def test_einheiten_kw_und_wh() -> None:
     kw = {"unit_of_measurement": "kW"}
     kachel = k.solar({"leistung": Z("3.2", kw), "heute": Z("8400", {"unit_of_measurement": "Wh"})})
     assert [round(w.wert, 3) for w in kachel.werte] == [3200, 8.4]
-    assert k.energie({"netz": Z("-1.5", kw)}, {}).werte[2].wert == 1500
+    assert k.energie({"netz": Z("-1.5", kw)}, {}).werte[1].wert == 1500
 
 
 def test_haustuer_fehlversuche() -> None:

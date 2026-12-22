@@ -7,6 +7,7 @@ from datetime import timedelta
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 from pytest_homeassistant_custom_component.components.diagnostics import (
     get_diagnostics_for_config_entry,
@@ -109,3 +110,26 @@ async def test_diagnose(
     assert not [k for k, v in result.items() if isinstance(v, dict) and "fehler" in v]
     assert result["uebersicht"]["lage"] == "hinweis"
     assert len(result["uebersicht"]["kacheln"]) == 6
+
+
+async def test_diagnose_nennt_tote_verweise(
+    hass: HomeAssistant, loaded: MockConfigEntry, hass_client
+) -> None:
+    hass.states.async_set("sensor.netz", "5")
+    assert await async_setup_component(
+        hass,
+        "automation",
+        {
+            "automation": {
+                "alias": "Wallbox",
+                "triggers": {"trigger": "state", "entity_id": "sensor.netz"},
+                "conditions": "{{ states('sensor.pv_power') | float(0) > 0 }}",
+                "actions": {"action": "switch.turn_on"},
+            }
+        },
+    )
+    await hass.async_block_till_done()
+    result = await get_diagnostics_for_config_entry(hass, hass_client, loaded)
+    (auto,) = result["alle_automationen"]
+    assert auto["benutzt"] == ["sensor.netz", "sensor.pv_power"]
+    assert auto["fehlt"] == ["sensor.pv_power"]

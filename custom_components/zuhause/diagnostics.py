@@ -14,7 +14,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import VERSION
 from .coordinator import ZuhauseConfigEntry, uebersicht
-from .diagnose import PRIVAT, async_diagnose
+from .diagnose import PRIVAT, async_diagnose, genannte_entitaeten
 from .sammler import QUELLEN, quellen
 
 _OHNE_PLATTFORM = frozenset({"mobile_app"})
@@ -91,19 +91,30 @@ def _eintraege(hass: HomeAssistant) -> list[str]:
 
 
 def _automationen(hass: HomeAssistant) -> list[dict[str, Any]]:
-    """Alle Automationen mit den Entitäten, die sie benutzen; zeigt doppelte Steuerungen."""
+    """Alle Automationen mit ihren Entitäten; zeigt doppelte Steuerungen und tote Verweise."""
+    registry = er.async_get(hass)
     komponente: Any = hass.data.get("automation")
     out = []
     for state in hass.states.async_all("automation"):
         objekt = komponente.get_entity(state.entity_id) if komponente else None
-        benutzt = getattr(objekt, "referenced_entities", ())
+        benutzt = sorted(
+            # Ohne Punkt: Registry-IDs, die der Editor bei Geräteauslösern einträgt
+            e
+            for e in genannte_entitaeten(objekt)
+            if "." in e and e.split(".", 1)[0] not in PRIVAT
+        )
         out.append(
             {
                 "entity_id": state.entity_id,
                 "name": state.name,
                 "zustand": state.state,
                 "zuletzt": state.attributes.get("last_triggered"),
-                "benutzt": sorted(e for e in benutzt if e.split(".", 1)[0] not in PRIVAT),
+                "benutzt": benutzt,
+                "fehlt": [
+                    e
+                    for e in benutzt
+                    if hass.states.get(e) is None and registry.async_get(e) is None
+                ],
             }
         )
     return out

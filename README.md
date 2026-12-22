@@ -19,7 +19,7 @@ Eine Kachel erscheint nur, wenn die Integration eingerichtet ist. Die Entitäten
 
 | Kachel | Integration | Kernwerte | Sprung nach |
 |---|---|---|---|
-| Energie | Energy Hub | Dach, Haus, Bezug oder Einspeisung, Akku %; was der Regler tut und warum | `/energy-hub?tab=overview` |
+| Energie | Energy Hub | Dach, Haus (ohne eigenen Sensor aus Dach, Netz und Akku), Bezug oder Einspeisung, Akku %; was der Regler tut und warum | `/energy-hub?tab=overview` |
 | Solar | Solar | Leistung jetzt, Ertrag heute, Optimierer gemeldet (z. B. 16/16) | `/solar?tab=now` |
 | Wärme | Dimplex Wärmepumpe | Zustand, Vorlauf, Warmwasser, Kamin-Speicher, Außen | `/dimplex-wpm` |
 | Raumklima | Raumklima | ernsteste Räume zuerst, bis zu vier; Räume ohne Daten zuletzt | `/raumklima` |
@@ -79,4 +79,4 @@ Geschwärzt sind IP- und MAC-Adressen, Zugangsdaten, E-Mail-Adressen und Standor
 
 ## Stand
 
-Version 0.1.2. 21 Python-Tests und 7 Node-Tests. An der Anlage noch nicht geprüft.
+Version 0.1.3. 24 Python-Tests und 7 Node-Tests. An der Anlage noch nicht geprüft.

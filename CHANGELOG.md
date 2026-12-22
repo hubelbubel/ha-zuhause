@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.1.3 – 22.12.2026
+
+- Behoben: Auf der Kachel „Energie“ blieb „Haus“ leer, wenn im Energy Hub kein Sensor für den Hausverbrauch eingestellt ist. Jetzt ergibt er sich aus Dach, Netz und Akku.
+- Die Kachel „Raumklima“ nennt die Räume ohne vorangestelltes „Raumklima“.
+- Die Diagnose-Datei zeigt je Automation auch Entitäten, die nur in Vorlagen stehen, und nennt solche, die es nicht mehr gibt.
+
 ## 0.1.2 – 22.12.2026
 
 - Die Diagnose-Datei zeigt jetzt das ganze Zusammenspiel: Zustand jeder eigenen Integration, alle Automationen mit den Entitäten, die sie benutzen, und ein Verzeichnis aller Entitäten ohne Werte. Personen, Handys und Kalender fehlen darin.

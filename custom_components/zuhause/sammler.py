@@ -23,6 +23,7 @@ _ENERGIE = {
     "haus": "ent_house_power",
     "netz": "ent_grid_power",
     "akku_soc": "ent_battery_soc",
+    "akku": "ent_battery_power",
 }
 _SOLAR = {"leistung": "ent_pv_power", "heute": "ent_pv_energy_today"}
 
@@ -55,11 +56,17 @@ def energie(hass: HomeAssistant, entry: ConfigEntry) -> k.Kachel:
     opt = _einstellungen(entry)
     eid = entry.entry_id
     werte = {
-        **{name: _z(hass, opt.get(key)) for name, key in _ENERGIE.items()},
+        **{name: _z(hass, opt[key]) for name, key in _ENERGIE.items() if opt.get(key)},
         "modus": _z(hass, _eigene(hass, "energy_hub", "sensor", f"{eid}_mode")),
         "problem": _z(hass, _eigene(hass, "energy_hub", "binary_sensor", f"{eid}_problem")),
     }
-    return k.energie(werte, {"grid_sign": str(opt.get("grid_sign", "import_positive"))})
+    return k.energie(
+        werte,
+        {
+            "grid_sign": str(opt.get("grid_sign", "import_positive")),
+            "battery_sign": str(opt.get("battery_sign", "discharge_positive")),
+        },
+    )
 
 
 def solar(hass: HomeAssistant, entry: ConfigEntry) -> k.Kachel:
