@@ -106,5 +106,6 @@ async def test_diagnose(
     hass: HomeAssistant, anlage: dict[str, MockConfigEntry], loaded: MockConfigEntry, hass_client
 ) -> None:
     result = await get_diagnostics_for_config_entry(hass, hass_client, loaded)
-    assert result["lage"] == "hinweis"
-    assert len(result["kacheln"]) == 6
+    assert not [k for k, v in result.items() if isinstance(v, dict) and "fehler" in v]
+    assert result["uebersicht"]["lage"] == "hinweis"
+    assert len(result["uebersicht"]["kacheln"]) == 6

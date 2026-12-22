@@ -50,7 +50,7 @@ Sie wird alle 30 s neu berechnet und eignet sich für Benachrichtigungen. Das Pa
 
 - Zuhause liest nur, es schaltet nichts.
 - Die Panels von Dimplex, Raumklima, Portier und MOVA öffnen sich am ersten Reiter.
-- Die Diagnose (Gerät → Diagnose herunterladen) enthält die Kacheln, wie sie gerade aussehen.
+- Die Diagnose-Datei zeigt das Zusammenspiel, siehe unten.
 
 ## Entwicklung
 
@@ -62,6 +62,21 @@ python dev/preview_data.py && python dev/screenshot.py /tmp/shots   # Vorschau m
 python dev/ha_sandbox.py /tmp/ha-shots                               # echtes HA
 ```
 
+## Diagnose
+
+Die Diagnose-Datei (Einstellungen → Geräte & Dienste → Zuhause → ⋮ → Diagnose herunterladen) reicht für eine Fehlersuche ohne weitere Angaben:
+
+| Inhalt | Umfang |
+|---|---|
+| Zuhause | Kacheln, Zustand der eigenen Integrationen, alle Automationen mit benutzten Entitäten, Verzeichnis aller Entitäten ohne Werte |
+| Entitäten | eigene und gewählte mit Zustand, Attributen und Gerät; fehlende mit ähnlichen Namen |
+| Verlauf | 48 Stunden, Zahlen als Viertelstunden-Mittel, höchstens 80 Entitäten |
+| Statistik | Tageswerte der letzten 14 Tage |
+| Automationen, Skripte | die eine dieser Entitäten benutzen, mit Konfiguration |
+| Protokoll | Warnungen und Fehler seit dem Start von Home Assistant, höchstens 30 |
+
+Geschwärzt sind IP- und MAC-Adressen, Zugangsdaten, E-Mail-Adressen und Standort; Personen, Handys und Kalender fehlen im Verzeichnis. Vor dem Veröffentlichen, etwa in einem Issue, trotzdem durchsehen: Der Verlauf zeigt, wann jemand zu Hause war.
+
 ## Stand
 
-Version 0.1.1. 21 Python-Tests und 7 Node-Tests. An der Anlage noch nicht geprüft.
+Version 0.1.2. 21 Python-Tests und 7 Node-Tests. An der Anlage noch nicht geprüft.

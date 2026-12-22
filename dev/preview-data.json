@@ -1,6 +1,6 @@
 {
  "hinweis": {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "lage": "hinweis",
   "satz": "Raumklima: Bad: lüften.",
   "kacheln": [
@@ -193,7 +193,7 @@
   ]
  },
  "ok": {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "lage": "ok",
   "satz": "Alles in Ordnung.",
   "kacheln": [
@@ -386,7 +386,7 @@
   ]
  },
  "stoerung": {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "lage": "stoerung",
   "satz": "Wärme: Störung N17.1. Raumklima: Bad: Schimmelgefahr.",
   "kacheln": [

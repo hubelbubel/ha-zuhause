@@ -67,7 +67,7 @@ def fall(fault: str = "none", bad: str = "lueften") -> dict[str, object]:
         k.sauger([k.Roboter("MOVA E40", Z("docked"), 100)]),
     ]
     lage, satz = k.gesamt(kacheln)
-    return {"version": "0.1.1", "lage": lage, "satz": satz, "kacheln": [x.als_dict() for x in kacheln]}
+    return {"version": "0.1.2", "lage": lage, "satz": satz, "kacheln": [x.als_dict() for x in kacheln]}
 
 
 if __name__ == "__main__":

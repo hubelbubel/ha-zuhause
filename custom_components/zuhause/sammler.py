@@ -17,6 +17,15 @@ from .geraet import kacheln as k
 
 QUELLEN = ("energy_hub", "solar", "dimplex_wpm", "raumklima", "portier", "mova_cockpit")
 
+# Name in der Kachel → Einstellung der Integration, die eine Entität nennt
+_ENERGIE = {
+    "pv": "ent_pv_power",
+    "haus": "ent_house_power",
+    "netz": "ent_grid_power",
+    "akku_soc": "ent_battery_soc",
+}
+_SOLAR = {"leistung": "ent_pv_power", "heute": "ent_pv_energy_today"}
+
 
 def _z(hass: HomeAssistant, entity_id: str | None) -> k.Z | None:
     if not entity_id or (state := hass.states.get(entity_id)) is None:
@@ -46,10 +55,7 @@ def energie(hass: HomeAssistant, entry: ConfigEntry) -> k.Kachel:
     opt = _einstellungen(entry)
     eid = entry.entry_id
     werte = {
-        "pv": _z(hass, opt.get("ent_pv_power")),
-        "haus": _z(hass, opt.get("ent_house_power")),
-        "netz": _z(hass, opt.get("ent_grid_power")),
-        "akku_soc": _z(hass, opt.get("ent_battery_soc")),
+        **{name: _z(hass, opt.get(key)) for name, key in _ENERGIE.items()},
         "modus": _z(hass, _eigene(hass, "energy_hub", "sensor", f"{eid}_mode")),
         "problem": _z(hass, _eigene(hass, "energy_hub", "binary_sensor", f"{eid}_problem")),
     }
@@ -61,8 +67,7 @@ def solar(hass: HomeAssistant, entry: ConfigEntry) -> k.Kachel:
     eid = entry.entry_id
     return k.solar(
         {
-            "leistung": _z(hass, opt.get("ent_pv_power")),
-            "heute": _z(hass, opt.get("ent_pv_energy_today")),
+            **{name: _z(hass, opt.get(key)) for name, key in _SOLAR.items()},
             "optimierer": _z(hass, _eigene(hass, "solar", "sensor", f"{eid}_optimierer")),
             "status": _z(hass, _eigene(hass, "solar", "sensor", f"{eid}_status")),
             "problem": _z(hass, _eigene(hass, "solar", "binary_sensor", f"{eid}_problem")),
@@ -158,3 +163,39 @@ def sammeln(hass: HomeAssistant) -> list[k.Kachel]:
     if _eintrag(hass, "mova_cockpit"):
         out.append(sauger(hass))
     return out
+
+
+def quellen(hass: HomeAssistant) -> list[str]:
+    """Entitäten, die in den Kacheln stecken können, für die Diagnose."""
+    out: list[str | None] = []
+    for domain, felder in (("energy_hub", _ENERGIE), ("solar", _SOLAR)):
+        if entry := _eintrag(hass, domain):
+            opt = _einstellungen(entry)
+            out += [opt.get(key) for key in felder.values()]
+    reg = er.async_get(hass)
+    geraete = set()
+    for e in reg.entities.values():
+        if e.platform == "mova_cockpit" and e.device_id:
+            geraete.add(e.device_id)
+        elif (
+            (e.platform == "energy_hub" and e.unique_id.endswith(("_mode", "_problem")))
+            or (
+                e.platform == "solar"
+                and e.unique_id.endswith(("_optimierer", "_status", "_problem"))
+            )
+            or (
+                e.platform == "dimplex_wpm"
+                and e.domain == "sensor"
+                and e.unique_id.endswith(tuple(f"_{key}" for key in _DIMPLEX.values()))
+            )
+            or (e.platform == "raumklima" and e.unique_id.endswith("_status"))
+            or (e.platform == "portier" and e.unique_id.endswith(("_zuletzt_um", "_fehlversuche")))
+        ):
+            out.append(e.entity_id)
+    for device_id in sorted(geraete):
+        out += [
+            e.entity_id
+            for e in er.async_entries_for_device(reg, device_id)
+            if e.domain == "vacuum" or (e.device_class or e.original_device_class) == "battery"
+        ]
+    return [e for e in out if e]
