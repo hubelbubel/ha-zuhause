@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.1.5 – 27.12.2026
+
+- Behoben: In der iPhone-App verschwand der Kopf mit Titel und Menüknopf beim Scrollen hinter der Statusleiste. Er bleibt jetzt darunter stehen.
+
 ## 0.1.4 – 22.12.2026
 
 - Behoben: Die Kachel „Wärme“ nennt jetzt jeden Grund, wenn die Wärmepumpe gesperrt ist, etwa Pumpenvorlauf, Einsatzgrenze oder Hochdruck. Bisher stand bei 18 der 25 Gründe nur „Gesperrt“.

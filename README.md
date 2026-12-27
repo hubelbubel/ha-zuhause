@@ -93,4 +93,4 @@ Geschwärzt sind IP- und MAC-Adressen, Zugangsdaten, E-Mail-Adressen und Standor
 
 ## Stand
 
-Version 0.1.4. 24 Python-Tests, 7 Node-Tests und 15 gemeinsame Tests. An der Anlage noch nicht geprüft.
+Version 0.1.5. 24 Python-Tests, 8 Node-Tests und 15 gemeinsame Tests. An der Anlage noch nicht geprüft.

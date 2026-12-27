@@ -3,6 +3,7 @@ process.env.TZ = "Europe/Berlin";
 globalThis.HTMLElement = class {};
 globalThis.customElements = { get: () => undefined, define: () => {} };
 
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -58,4 +59,11 @@ test("jede Lage hat Text und Farbe", () => {
   for (const key of ["ok", "hinweis", "warnung", "stoerung", "aus"]) {
     assert.ok(m.LAGEN[key].text && m.LAGEN[key].farbe);
   }
+});
+
+test("Kopf: reicht unter die Statusleiste und bleibt beim Scrollen darunter", () => {
+  const css = readFileSync(new URL("../custom_components/zuhause/frontend/zuhause-panel.js", import.meta.url), "utf8");
+  const kopf = css.match(/^\.bar \{[^}]*\}/m)[0];
+  assert.match(kopf, /--oben: var\(--safe-area-inset-top, 0px\)/);
+  assert.match(kopf, /margin-top: calc\(-1 \* var\(--oben\)\); padding: var\(--oben\) /);
 });
