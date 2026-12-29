@@ -24,7 +24,7 @@ Eine Kachel erscheint nur, wenn die Integration eingerichtet ist. Die Entitäten
 | Wärme | Dimplex Wärmepumpe | Zustand, Vorlauf, Warmwasser, Kamin-Speicher, Außen | `/dimplex-wpm` |
 | Raumklima | Raumklima | ernsteste Räume zuerst, bis zu vier; Räume ohne Daten zuletzt | `/raumklima` |
 | Haustür | Portier | wer zuletzt kam und wann, Fehlversuche | `/portier` |
-| Sauger | MOVA Cockpit | Zustand und Akku je Roboter (vom Add-on MOVA Local) | `/mova-cockpit` |
+| Sauger | MOVA Cockpit | Zustand und Akku je Roboter (vom Add-on MOVA Hub) | `/mova-cockpit` |
 
 ## Lage
 
