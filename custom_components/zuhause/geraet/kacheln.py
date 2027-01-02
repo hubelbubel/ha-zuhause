@@ -322,8 +322,19 @@ def raumklima(raeume: Sequence[Z]) -> Kachel:
 # --- Haustür (Portier) ------------------------------------------------------------------
 
 
+# Zustand der Alarmanlage von Portier: Name, dazu Lage und Satz, wenn sie etwas zu melden hat
+ANLAGE = {
+    "disarmed": ("unscharf", OK, ""),
+    "arming": ("wird scharf", OK, ""),
+    "armed_away": ("scharf", OK, ""),
+    "pending": ("prüft", WARNUNG, "Die Alarmanlage prüft, gleich kommt Alarm."),
+    "triggered": ("Alarm", STOERUNG, "Alarm ausgelöst!"),
+}
+
+
 def haustuer(p: Mapping[str, Z | None]) -> Kachel:
-    """Portier: wer zuletzt kam und wann, Fehlversuche. Schlüssel: von, um, fehlversuche."""
+    """Portier: wer zuletzt kam und wann, Fehlversuche, Alarmanlage. Schlüssel: von, um,
+    fehlversuche, anlage. Ein Alarm geht allem anderen vor."""
     von = text(p.get("von"))
     um = text(p.get("um"))
     fehl = zahl(p.get("fehlversuche")) or 0
@@ -334,6 +345,14 @@ def haustuer(p: Mapping[str, Z | None]) -> Kachel:
         werte.append(_w("Fehlversuche", fehl))
         lage = HINWEIS
         satz = f"{int(fehl)} Fehlversuch{'e' if fehl != 1 else ''} am Leser."
+    anlage = p.get("anlage")
+    if anlage is not None and anlage.state in ANLAGE:
+        name, anlage_lage, anlage_satz = ANLAGE[anlage.state]
+        werte.append(_w("Anlage", name, "", "text"))
+        if anlage_satz:
+            lage, satz = anlage_lage, anlage_satz
+            if anlage.attributes.get("testbetrieb"):
+                lage, satz = HINWEIS, f"{satz} (Testbetrieb)"
     return Kachel("haustuer", "Haustür", lage, satz, werte, "/portier")
 
 

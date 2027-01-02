@@ -118,11 +118,12 @@ def haustuer(hass: HomeAssistant, entry: ConfigEntry) -> k.Kachel:
     eid = entry.entry_id
     return k.haustuer(
         {
-            name: _z(hass, _eigene(hass, "portier", "sensor", f"{eid}_{key}"))
-            for name, key in (
-                ("von", "zuletzt_von"),
-                ("um", "zuletzt_um"),
-                ("fehlversuche", "fehlversuche"),
+            name: _z(hass, _eigene(hass, "portier", domain, f"{eid}_{key}"))
+            for name, domain, key in (
+                ("von", "sensor", "zuletzt_von"),
+                ("um", "sensor", "zuletzt_um"),
+                ("fehlversuche", "sensor", "fehlversuche"),
+                ("anlage", "alarm_control_panel", "alarmanlage"),
             )
         }
     )
@@ -196,7 +197,10 @@ def quellen(hass: HomeAssistant) -> list[str]:
                 and e.unique_id.endswith(tuple(f"_{key}" for key in _DIMPLEX.values()))
             )
             or (e.platform == "raumklima" and e.unique_id.endswith("_status"))
-            or (e.platform == "portier" and e.unique_id.endswith(("_zuletzt_um", "_fehlversuche")))
+            or (
+                e.platform == "portier"
+                and e.unique_id.endswith(("_zuletzt_um", "_fehlversuche", "_alarmanlage"))
+            )
         ):
             out.append(e.entity_id)
     for device_id in sorted(geraete):

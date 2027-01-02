@@ -23,7 +23,7 @@ Eine Kachel erscheint nur, wenn die Integration eingerichtet ist. Die Entitäten
 | Solar | Solar | Leistung jetzt, Ertrag heute, Optimierer gemeldet (z. B. 16/16) | `/solar?tab=now` |
 | Wärme | Dimplex Wärmepumpe | Zustand, Vorlauf, Warmwasser, Kamin-Speicher, Außen | `/dimplex-wpm` |
 | Raumklima | Raumklima | ernsteste Räume zuerst, bis zu vier; Räume ohne Daten zuletzt | `/raumklima` |
-| Haustür | Portier | wer zuletzt kam und wann, Fehlversuche | `/portier` |
+| Haustür | Portier | wer zuletzt kam und wann, Fehlversuche, Alarmanlage (wenn eingeschaltet) | `/portier` |
 | Sauger | MOVA Cockpit | Zustand und Akku je Roboter (vom Add-on MOVA Hub) | `/mova-cockpit` |
 
 ## Lage
@@ -32,8 +32,8 @@ Eine Kachel erscheint nur, wenn die Integration eingerichtet ist. Die Entitäten
 |---|---|
 | In Ordnung | nichts auffällig |
 | Hinweis | Raum soll gelüftet werden oder ist feucht, Fehlversuche am Leser, Roboter pausiert, WPM nicht erreichbar |
-| Warnung | Problem-Sensor von Energy Hub oder Solar ist an (z. B. Optimierer meldet nichts), Schimmel droht |
-| Störung | Störung der Wärmepumpe (Register 105 ≠ 0), Schimmelgefahr, Roboter meldet Fehler |
+| Warnung | Problem-Sensor von Energy Hub oder Solar ist an (z. B. Optimierer meldet nichts), Schimmel droht, Alarmanlage prüft eine Bewegung oder die Tür |
+| Störung | Störung der Wärmepumpe (Register 105 ≠ 0), Schimmelgefahr, Roboter meldet Fehler, Alarm der Alarmanlage (im Testbetrieb nur Hinweis) |
 | Keine Daten | Integration eingerichtet, aber ohne Werte; zählt nicht zur Gesamtlage |
 
 Die Gesamtlage ist die ernsteste Lage aller Kacheln; der Satz oben nennt bis zu drei auffällige Bereiche.
@@ -93,4 +93,4 @@ Geschwärzt sind IP- und MAC-Adressen, Zugangsdaten, E-Mail-Adressen und Standor
 
 ## Stand
 
-Version 0.1.6. 27 Python-Tests, 8 Node-Tests und 16 gemeinsame Tests. An der Anlage noch nicht geprüft.
+Version 0.1.7. 28 Python-Tests, 8 Node-Tests und 17 gemeinsame Tests. An der Anlage noch nicht geprüft.

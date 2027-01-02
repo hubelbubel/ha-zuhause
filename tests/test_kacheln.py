@@ -110,6 +110,23 @@ def test_unsinnige_zahl_zaehlt_wie_keine(wert: str) -> None:
     assert k.haustuer({"fehlversuche": Z(wert)}).lage == k.AUS
 
 
+def test_haustuer_alarm_geht_vor() -> None:
+    def kachel(zustand: str, **attrs: object) -> k.Kachel:
+        anlage = Z(zustand, attrs)
+        return k.haustuer({"von": Z("Anna"), "fehlversuche": Z("2"), "anlage": anlage})
+
+    alarm = kachel("triggered", testbetrieb=False)
+    assert (alarm.lage, alarm.satz) == (k.STOERUNG, "Alarm ausgelöst!")
+    assert [w.name for w in alarm.werte] == ["Zuletzt", "Um", "Fehlversuche", "Anlage"]
+    assert kachel("triggered", testbetrieb=True).lage == k.HINWEIS
+    assert "Testbetrieb" in kachel("triggered", testbetrieb=True).satz
+    assert kachel("pending").lage == k.WARNUNG
+    scharf = kachel("armed_away")
+    assert (scharf.satz, scharf.werte[-1].wert) == ("2 Fehlversuche am Leser.", "scharf")
+    # Ausgeschaltete Anlage: kein Wert
+    assert [w.name for w in kachel("unavailable").werte] == ["Zuletzt", "Um", "Fehlversuche"]
+
+
 def test_haustuer_fehlversuche() -> None:
     kachel = k.haustuer({"von": Z("unknown"), "um": Z("unknown"), "fehlversuche": Z("3")})
     assert (kachel.lage, kachel.satz) == (k.HINWEIS, "3 Fehlversuche am Leser.")

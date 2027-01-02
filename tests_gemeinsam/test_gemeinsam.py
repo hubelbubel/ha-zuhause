@@ -147,6 +147,26 @@ async def test_energy_hub_stellt_die_waermepumpe(
     assert "Regler unbekannt" not in kachel["satz"]
 
 
+async def test_alarm_von_portier_steht_in_zuhause(
+    hass: HomeAssistant, haus: Haus, hass_ws_client: Any
+) -> None:
+    portier = haus.eintraege["portier"].runtime_data
+    anlage = portier.anlage
+    hass.states.async_set("binary_sensor.flur", "off", {"device_class": "motion"})
+    melder = {"binary_sensor.flur": True}
+    anlage.einstellen({"aktiv": True, "testbetrieb": False, "melder": melder, "verzoegerung": 0})
+    portier.einstellungen_geaendert()
+    await hass.async_block_till_done()
+    kachel = (await _kacheln(hass, hass_ws_client))["haustuer"]
+    assert (kachel["lage"], kachel["werte"][-1]["wert"]) == ("ok", "unscharf")
+    await anlage.scharf_schalten(None)
+    anlage._ausloesen()
+    await hass.async_block_till_done()
+    kachel = (await _kacheln(hass, hass_ws_client))["haustuer"]
+    assert (kachel["lage"], kachel["satz"]) == ("stoerung", "Alarm ausgelöst!")
+    await anlage.unscharf_schalten(None)
+
+
 async def test_wandschalter_schaltet_neben_allen_anderen(hass: HomeAssistant, haus: Haus) -> None:
     """Zigbee2MQTT und der Roboter teilen sich MQTT; der Tastendruck kommt trotzdem an."""
     licht = async_mock_service(hass, "light", "toggle")

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.1.7 – 02.01.2027
+
+- Die Kachel „Haustür“ zeigt die Alarmanlage von Portier, wenn sie eingeschaltet ist: unscharf, scharf oder Alarm. Ein ausgelöster Alarm steht rot ganz oben in der Übersicht, im Testbetrieb nur als Hinweis.
+
 ## 0.1.6 – 02.01.2027
 
 - Behoben: Meldete ein einzelner Sensor eine unsinnige Zahl („nan“), fiel die ganze Übersicht aus. Jetzt fehlt nur dieser Wert.
