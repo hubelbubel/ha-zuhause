@@ -5,6 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 import re
 
+import pytest
+
 from custom_components.zuhause.geraet import kacheln as k
 
 Z = k.Z
@@ -99,6 +101,13 @@ def test_einheiten_kw_und_wh() -> None:
     kachel = k.solar({"leistung": Z("3.2", kw), "heute": Z("8400", {"unit_of_measurement": "Wh"})})
     assert [round(w.wert, 3) for w in kachel.werte] == [3200, 8.4]
     assert k.energie({"netz": Z("-1.5", kw)}, {}).werte[1].wert == 1500
+
+
+@pytest.mark.parametrize("wert", ["nan", "inf", "-inf"])
+def test_unsinnige_zahl_zaehlt_wie_keine(wert: str) -> None:
+    """„nan“ von einem einzigen Sensor darf die Übersicht nicht ausfallen lassen."""
+    assert k.solar({"leistung": Z(wert), "optimierer": Z(wert)}).satz == "Keine Leistung gemeldet."
+    assert k.haustuer({"fehlversuche": Z(wert)}).lage == k.AUS
 
 
 def test_haustuer_fehlversuche() -> None:

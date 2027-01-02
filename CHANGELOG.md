@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.1.6 – 02.01.2027
+
+- Behoben: Meldete ein einzelner Sensor eine unsinnige Zahl („nan“), fiel die ganze Übersicht aus. Jetzt fehlt nur dieser Wert.
+
 ## 0.1.5 – 27.12.2026
 
 - Behoben: In der iPhone-App verschwand der Kopf mit Titel und Menüknopf beim Scrollen hinter der Statusleiste. Er bleibt jetzt darunter stehen.

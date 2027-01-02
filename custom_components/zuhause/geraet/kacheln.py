@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
+import math
 from typing import Any
 
 OK = "ok"
@@ -68,9 +69,10 @@ def zahl(z: Z | None) -> float | None:
     if z is None or z.state in NICHT_DA:
         return None
     try:
-        return float(z.state)
+        wert = float(z.state)
     except ValueError:
         return None
+    return wert if math.isfinite(wert) else None
 
 
 def watt(z: Z | None) -> float | None:

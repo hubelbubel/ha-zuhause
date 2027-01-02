@@ -4,7 +4,7 @@ Die anderen Repos liegen neben diesem (oder in dem Ordner aus der Umgebungsvaria
 `INTEGRATIONEN`). Ihre Ordner unter custom_components werden in einen gemeinsamen Ordner
 verlinkt, so lädt Home Assistant sie wie nach einer Installation über HACS. Nachgestellt sind nur
 die Geräte: Wärmepumpe und Wechselrichter als Modbus-Simulator, Roboter als MQTT-Gerät, Portier
-und MOVA Local im Demo-Modus.
+und MOVA Hub im Demo-Modus, Zigbee2MQTT als MQTT-Meldungen.
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from types import MappingProxyType, ModuleType
 from typing import Any
 from unittest.mock import patch
 
+from freezegun.api import FrozenDateTimeFactory
 import pytest
 
 HIER = Path(__file__).resolve().parents[1]
@@ -32,6 +33,7 @@ REPOS = {
     "raumklima": "ha-raumklima",
     "portier": "ha-portier",
     "mova_cockpit": "ha-mova-vacuum-card",
+    "schalter": "ha-schalter",
     "zuhause": HIER.name,
 }
 
@@ -72,6 +74,7 @@ from homeassistant.config_entries import ConfigSubentry  # noqa: E402
 from homeassistant.core import HomeAssistant  # noqa: E402
 from homeassistant.helpers import device_registry as dr, entity_registry as er  # noqa: E402
 from homeassistant.setup import async_setup_component  # noqa: E402
+from homeassistant.util import dt as dt_util  # noqa: E402
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit  # noqa: E402
 from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa: E402
 
@@ -197,8 +200,7 @@ def _messwerte(hass: HomeAssistant) -> None:
 
 def _roboter(hass: HomeAssistant) -> None:
     """Roboter mit Sauger und Akku, wie ihn das Add-on MOVA Local über MQTT anlegt."""
-    mqtt = MockConfigEntry(domain="mqtt")
-    mqtt.add_to_hass(hass)
+    mqtt = hass.config_entries.async_entries("mqtt")[0]
     geraet = dr.async_get(hass).async_get_or_create(
         config_entry_id=mqtt.entry_id,
         identifiers={("mqtt", "mova_local_1001")},
@@ -243,12 +245,18 @@ def _raum(name: str) -> dict[str, Any]:
 
 @pytest.fixture
 async def haus(
-    hass: HomeAssistant, wpm: MockModbusUnit, wechselrichter: MockModbusUnit
+    hass: HomeAssistant,
+    wpm: MockModbusUnit,
+    wechselrichter: MockModbusUnit,
+    mqtt_mock: Any,
+    freezer: FrozenDateTimeFactory,
 ) -> AsyncIterator[Haus]:
     """Alle Integrationen eingerichtet. Der Energy Hub nutzt die Entitäten von Solar und Dimplex."""
     from custom_components.raumklima.const import STANDARD
 
     await hass.config.async_update(language="de", time_zone="Europe/Berlin")
+    # Feste Uhrzeit: Die Demo von Portier kennt kurz vor 8 Uhr Fehlversuche am Leser
+    freezer.move_to(dt_util.now().replace(hour=14, minute=0, second=0))
     assert await async_setup_component(hass, "http", {})
     _messwerte(hass)
     _roboter(hass)
@@ -306,6 +314,7 @@ async def haus(
     )
     await einrichten("portier", unique_id="demo", data={"device_id": "demo"})
     await einrichten("mova_cockpit", data={"url": "demo"})
+    await einrichten("schalter", data={"basis": "zigbee2mqtt"})
     await einrichten("zuhause", data={})
     yield haus
     for eintrag in reversed(haus.eintraege.values()):

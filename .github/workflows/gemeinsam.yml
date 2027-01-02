@@ -16,7 +16,7 @@ jobs:
     steps:
       - name: Repos holen
         run: |
-          for repo in ha-zuhause ha-energy-hub ha-solar ha-dimplex-wpm ha-raumklima ha-portier ha-mova-vacuum-card; do
+          for repo in ha-zuhause ha-energy-hub ha-solar ha-dimplex-wpm ha-raumklima ha-portier ha-mova-vacuum-card ha-schalter; do
             git clone -q --depth 1 "https://github.com/hubelbubel/$repo" "$repo"
             if [ "$GITHUB_REPOSITORY" = "hubelbubel/$repo" ]; then
               git -C "$repo" fetch -q --depth 1 origin "$GITHUB_SHA"

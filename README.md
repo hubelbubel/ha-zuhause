@@ -65,7 +65,7 @@ python dev/ha_sandbox.py /tmp/ha-shots                               # echtes HA
 
 ### Gemeinsamer Test
 
-`tests_gemeinsam/` startet Energy Hub, Solar, Dimplex, Raumklima, Portier, MOVA Cockpit und Zuhause zusammen in einem Home Assistant. Wärmepumpe und Wechselrichter sind Modbus-Simulatoren. Die anderen Repos müssen neben diesem liegen oder in dem Ordner aus der Umgebungsvariable `INTEGRATIONEN`.
+`tests_gemeinsam/` startet Energy Hub, Solar, Dimplex, Raumklima, Portier, MOVA Cockpit, Schalter und Zuhause zusammen in einem Home Assistant. Wärmepumpe und Wechselrichter sind Modbus-Simulatoren. Die anderen Repos müssen neben diesem liegen oder in dem Ordner aus der Umgebungsvariable `INTEGRATIONEN`.
 
 | Geprüft wird | Beispiel |
 |---|---|
@@ -93,4 +93,4 @@ Geschwärzt sind IP- und MAC-Adressen, Zugangsdaten, E-Mail-Adressen und Standor
 
 ## Stand
 
-Version 0.1.5. 24 Python-Tests, 8 Node-Tests und 15 gemeinsame Tests. An der Anlage noch nicht geprüft.
+Version 0.1.6. 27 Python-Tests, 8 Node-Tests und 16 gemeinsame Tests. An der Anlage noch nicht geprüft.

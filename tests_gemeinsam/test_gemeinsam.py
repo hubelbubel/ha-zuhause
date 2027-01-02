@@ -13,7 +13,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_mqtt_message,
+    async_fire_time_changed,
+    async_mock_service,
+)
 
 from .conftest import REPOS, SMART_GRID_REGISTER, STOERUNG_REGISTER, Haus
 
@@ -142,6 +147,27 @@ async def test_energy_hub_stellt_die_waermepumpe(
     assert "Regler unbekannt" not in kachel["satz"]
 
 
+async def test_wandschalter_schaltet_neben_allen_anderen(hass: HomeAssistant, haus: Haus) -> None:
+    """Zigbee2MQTT und der Roboter teilen sich MQTT; der Tastendruck kommt trotzdem an."""
+    licht = async_mock_service(hass, "light", "toggle")
+    ieee = "0x0000000001700001"
+    geraet = {
+        "ieee_address": ieee,
+        "friendly_name": "Flur",
+        "disabled": False,
+        "definition": {"model": "PTM 215Z"},
+    }
+    async_fire_mqtt_message(hass, "zigbee2mqtt/bridge/devices", json.dumps([geraet]))
+    await hass.async_block_till_done()
+    aktion = {"action": "light.toggle", "target": {"entity_id": ["light.flur"]}}
+    zentrale = haus.eintraege["schalter"].runtime_data
+    await zentrale.async_belegen(ieee, "1", "einfach", {"aktionen": [aktion]})
+    for action in ("press_1", "release_1"):
+        async_fire_mqtt_message(hass, "zigbee2mqtt/Flur", json.dumps({"action": action}))
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert [c.data["entity_id"] for c in licht] == [["light.flur"]]
+
+
 async def test_zuhause_kennt_alle_zustaende(hass: HomeAssistant, haus: Haus) -> None:
     """Neue Zustände einer Integration brauchen einen Text in Zuhause."""
     from custom_components.raumklima.klima import Stufe
@@ -201,7 +227,8 @@ async def test_diagnose_von_zuhause_nennt_alle(
     eintrag: MockConfigEntry = haus.eintraege["zuhause"]
     ergebnis = await get_diagnostics_for_config_entry(hass, hass_client, eintrag)
     assert not [k for k, v in ergebnis.items() if isinstance(v, dict) and "fehler" in v]
-    for domain in set(REPOS) - {"zuhause"}:
+    # Schalter hat keine Kachel in Zuhause
+    for domain in set(REPOS) - {"zuhause", "schalter"}:
         (zeile,) = ergebnis["eigene_integrationen"][domain]
         assert zeile["zustand"] == "loaded", domain
         assert zeile["entitaeten"], domain
